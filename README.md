@@ -28,31 +28,51 @@ An intelligent RAG (Retrieval-Augmented Generation) based study assistant that h
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Python 3.8 or higher
-- Google Gemini API key
+- Python 3.10 or higher
+- [Ollama](https://ollama.com/download) installed locally (default) **OR** a Google Gemini API key (cloud)
 
 ### Installation
 
 1. **Clone or download this project**
 
-2. **Create a virtual environment** (recommended):
-```bash
-python -m venv venv
-venv\Scripts\activate  # On Windows
-# source venv/bin/activate  # On Linux/Mac
+2. **Create and activate a virtual environment**:
+```powershell
+python -m venv myenv
+myenv\Scripts\activate        # Windows
+# source myenv/bin/activate   # Linux/Mac
 ```
 
 3. **Install dependencies**:
-```bash
+```powershell
 pip install -r requirements.txt
 ```
 
-4. **Set up your API key**:
-   - Create a `.env` file in the project root
-   - Add your Google Gemini API key:
-   ```
-   GOOGLE_API_KEY=your_api_key_here
-   ```
+4. **Create a `.env` file** in the project root:
+```
+# Using Ollama (default) - no API key needed
+# GOOGLE_API_KEY=your_api_key_here   <- uncomment only if switching to Gemini
+```
+
+### Choose Your AI Backend
+
+#### Option A — Ollama (Default, Local, Free)
+1. Download and install Ollama from https://ollama.com/download
+2. Pull a model that fits your GPU VRAM:
+   - **4GB VRAM (e.g. RTX 3050):** `ollama pull phi`
+   - **8GB+ VRAM:** `ollama pull llama3`
+3. Make sure `config.py` has:
+```python
+USE_OLLAMA = True
+OLLAMA_MODEL = "phi"   # change to match what you pulled
+```
+
+#### Option B — Google Gemini (Cloud, Faster responses)
+1. Get a free API key from https://aistudio.google.com
+2. Add to your `.env` file: `GOOGLE_API_KEY=your_key_here`
+3. Set in `config.py`:
+```python
+USE_OLLAMA = False
+```
 
 ### Usage
 
@@ -60,27 +80,31 @@ pip install -r requirements.txt
 
 Run the ingestion script to process your study materials:
 
-```bash
-python ingest.py
+```powershell
+python ingest.py path/to/your/file.pdf
 ```
 
-**Interactive Mode Options:**
+**Interactive Mode** (no args):
+```powershell
+python ingest.py
+```
+Then choose from:
 1. Ingest a single file
 2. Ingest multiple files
 3. Ingest all files from a directory
 
-**Command Line Mode:**
-```bash
-python ingest.py path/to/file1.pdf path/to/file2.docx
-```
-
 #### Step 2: Launch the Application
 
-```bash
+```powershell
 streamlit run app.py
 ```
 
-The app will open in your default browser at `http://localhost:8501`
+The app will open in your browser at `http://localhost:8501`
+
+> **Note for Windows users:** If you see encoding errors, run with:
+> ```powershell
+> $env:PYTHONIOENCODING="utf-8"; streamlit run app.py
+> ```
 
 ## 📖 How to Use
 
@@ -117,30 +141,34 @@ The app will open in your default browser at `http://localhost:8501`
 ## 📁 Project Structure
 
 ```
-RAG-PROJECT FOR MINIP/
+AI_based_study_assistant/
 ├── app.py                    # Main Streamlit application
-├── ingest.py                 # Document ingestion script
+├── ingest.py                 # Document ingestion script (CLI)
 ├── config.py                 # Configuration settings
 ├── document_processor.py     # Multi-format document processing
 ├── quiz_generator.py         # Quiz and question generation
 ├── study_planner.py          # Study plan and spaced repetition
 ├── session_manager.py        # Progress tracking and analytics
 ├── requirements.txt          # Python dependencies
-├── .env                      # API keys (create this)
-├── chroma_db/               # Vector database (auto-created)
-├── uploaded_docs/           # Uploaded files (auto-created)
-└── session_data/            # Exported session data (auto-created)
+├── .env                      # Environment variables (create this)
+├── chroma_db/                # Vector database (auto-created on ingest)
+├── uploaded_docs/            # Uploaded files (auto-created)
+└── session_data/             # Exported session data (auto-created)
 ```
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: Streamlit with custom CSS
-- **LLM**: Google Gemini 2.0 Flash
-- **Embeddings**: HuggingFace all-MiniLM-L6-v2
-- **Vector Database**: ChromaDB
-- **Framework**: LangChain
-- **Visualizations**: Plotly
-- **Document Processing**: PyPDF2, python-docx
+| Component | Technology |
+|---|---|
+| **Frontend** | Streamlit with custom CSS |
+| **LLM (local)** | Ollama — `phi` model (default) |
+| **LLM (cloud)** | Google Gemini 2.0 Flash (optional) |
+| **Embeddings** | HuggingFace `all-MiniLM-L6-v2` |
+| **Vector Database** | ChromaDB (`langchain-chroma`) |
+| **RAG Framework** | LangChain |
+| **Visualizations** | Plotly |
+| **PDF Processing** | pypdf (via LangChain loader) |
+| **DOCX Processing** | python-docx |
 
 ## 🎓 Use Cases
 
@@ -162,12 +190,25 @@ Perfect for students preparing for:
 
 ## 🔧 Configuration
 
-Edit `config.py` to customize:
-- Chunk size and overlap for document processing
-- Number of retrieval results
-- Difficulty levels
-- Quiz parameters
-- Model settings
+Edit [`config.py`](config.py) to customize:
+
+```python
+USE_OLLAMA = True           # True = Ollama (local), False = Gemini (cloud)
+OLLAMA_MODEL = "phi"        # Ollama model name (phi, llama3, mistral, etc.)
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"  # HuggingFace embedding model
+CHUNK_SIZE = 800            # Text chunk size for RAG
+TOP_K_RESULTS = 7           # Number of chunks retrieved per query
+```
+
+## 🐛 Troubleshooting
+
+| Error | Fix |
+|---|---|
+| `Vector database not found` | Run `python ingest.py` first |
+| `CUDA error` from Ollama | GPU VRAM too small — switch to a smaller model like `phi` |
+| `ModuleNotFoundError: pypdf` | Run `pip install pypdf` |
+| `GOOGLE_API_KEY not set` | Create `.env` file or set `USE_OLLAMA = True` in config.py |
+| Encoding errors on Windows | Run `$env:PYTHONIOENCODING="utf-8"; streamlit run app.py` |
 
 ## 📝 Session Management
 
@@ -185,10 +226,12 @@ This project is created for educational purposes.
 
 ## 🙏 Acknowledgments
 
-- Google Gemini AI for powerful language models
-- LangChain for RAG framework
-- Streamlit for amazing web framework
-- HuggingFace for embedding models
+- [Ollama](https://ollama.com) for local LLM inference
+- [Google Gemini](https://aistudio.google.com) for cloud AI (optional)
+- [LangChain](https://langchain.com) for RAG framework
+- [Streamlit](https://streamlit.io) for the web framework
+- [HuggingFace](https://huggingface.co) for embedding models
+- [ChromaDB](https://www.trychroma.com) for vector storage
 
 ---
 

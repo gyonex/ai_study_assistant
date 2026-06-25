@@ -7,21 +7,23 @@ import os
 from pathlib import Path
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
+import plotly.graph_objects as go
+import plotly.express as px
+
+# Disable slow HuggingFace network checks for faster startup
+os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 # LangChain imports
-from langchain_community.llms import Ollama
+from langchain_ollama import OllamaLLM
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 
-# Plotly for visualizations
-import plotly.graph_objects as go
-import plotly.express as px
-
-# Import custom modules
+# Custom modules
 import config
 from document_processor import DocumentProcessor, validate_file
 from quiz_generator import QuizGenerator
@@ -37,25 +39,25 @@ if not config.USE_OLLAMA and "GOOGLE_API_KEY" not in os.environ:
 
 @st.cache_resource
 def load_components():
-    """Load LLM, retriever, and embeddings"""
+    """Load LLM, retriever, and embeddings (cached after first load)"""
     print("Loading components...")
-    
+
     embeddings = HuggingFaceEmbeddings(model_name=config.EMBEDDING_MODEL)
-    
+
     if not config.DB_DIR.exists():
         return None, None, None
-    
+
     vectorstore = Chroma(
         persist_directory=str(config.DB_DIR),
         embedding_function=embeddings
     )
-    
+
     retriever = vectorstore.as_retriever(search_kwargs={"k": config.TOP_K_RESULTS})
-    
+
     # Initialize LLM based on configuration
     if config.USE_OLLAMA:
         print(f"Using Ollama with model: {config.OLLAMA_MODEL}")
-        llm = Ollama(
+        llm = OllamaLLM(
             model=config.OLLAMA_MODEL,
             base_url=config.OLLAMA_BASE_URL,
             temperature=config.LLM_TEMPERATURE
@@ -66,23 +68,24 @@ def load_components():
             model=config.LLM_MODEL,
             temperature=config.LLM_TEMPERATURE
         )
-    
+
     print("Components loaded successfully!")
     return llm, retriever, embeddings
 
-# Load components
-llm, retriever, embeddings = load_components()
-
-# Initialize session manager
+# Initialize session manager (lightweight, load early)
 session_mgr = SessionManager()
 
-# Page configuration
+# Page configuration - must be first Streamlit call
 st.set_page_config(
     page_title=config.APP_TITLE,
     page_icon="📚",
     layout=config.APP_LAYOUT,
     initial_sidebar_state="expanded"
 )
+
+# Load heavy components AFTER page renders (with spinner so user sees progress)
+with st.spinner("Loading AI components... (first load may take ~30 seconds)"):
+    llm, retriever, embeddings = load_components()
 
 # Custom CSS for modern UI
 st.markdown("""

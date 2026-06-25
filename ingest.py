@@ -18,7 +18,7 @@ def ingest_documents(file_paths: list, metadata_list: list = None):
         metadata_list: Optional list of metadata dicts for each file
     """
     print("=" * 60)
-    print("🚀 STARTING DOCUMENT INGESTION")
+    print("[*] STARTING DOCUMENT INGESTION")
     print("=" * 60)
     
     # Validate all files first
@@ -28,10 +28,10 @@ def ingest_documents(file_paths: list, metadata_list: list = None):
             valid_files.append(file_path)
     
     if not valid_files:
-        print("\n✗ No valid files to process!")
+        print("\nNo valid files to process!")
         return
     
-    print(f"\n📁 Processing {len(valid_files)} file(s)...")
+    print(f"\nProcessing {len(valid_files)} file(s)...")
     
     # Initialize document processor
     processor = DocumentProcessor(
@@ -43,17 +43,17 @@ def ingest_documents(file_paths: list, metadata_list: list = None):
     all_chunks = processor.process_multiple_files(valid_files, metadata_list)
     
     if not all_chunks:
-        print("\n✗ No chunks created!")
+        print("\nNo chunks created!")
         return
     
-    print(f"\n📊 Total chunks created: {len(all_chunks)}")
+    print(f"\nTotal chunks created: {len(all_chunks)}")
     
     # Initialize embedding model
-    print(f"\n🔧 Loading embedding model: {config.EMBEDDING_MODEL}")
+    print(f"\nLoading embedding model: {config.EMBEDDING_MODEL}")
     embeddings = HuggingFaceEmbeddings(model_name=config.EMBEDDING_MODEL)
     
     # Create or update vector store
-    print(f"\n💾 Creating/updating vector store at: {config.DB_DIR}")
+    print(f"\nCreating/updating vector store at: {config.DB_DIR}")
     
     if config.DB_DIR.exists():
         print("   Existing database found - adding new documents...")
@@ -71,11 +71,11 @@ def ingest_documents(file_paths: list, metadata_list: list = None):
         )
     
     print("\n" + "=" * 60)
-    print("✅ INGESTION COMPLETE!")
+    print("INGESTION COMPLETE!")
     print("=" * 60)
-    print(f"📚 Total documents in database: {vectorstore._collection.count()}")
-    print(f"💾 Database location: {config.DB_DIR}")
-    print("\n🎯 You can now run the app: streamlit run app.py")
+    print(f"Total documents in database: {vectorstore._collection.count()}")
+    print(f"Database location: {config.DB_DIR}")
+    print("\nYou can now run the app: streamlit run app.py")
     print("=" * 60)
 
 
@@ -90,7 +90,7 @@ def ingest_directory(directory_path: str, recursive: bool = False):
     directory = Path(directory_path)
     
     if not directory.exists():
-        print(f"✗ Directory not found: {directory_path}")
+        print(f"Directory not found: {directory_path}")
         return
     
     # Find all supported files
@@ -106,11 +106,11 @@ def ingest_directory(directory_path: str, recursive: bool = False):
     file_paths = [str(f) for f in file_paths]
     
     if not file_paths:
-        print(f"✗ No supported files found in {directory_path}")
+        print(f"No supported files found in {directory_path}")
         print(f"  Supported formats: {', '.join(config.SUPPORTED_FORMATS)}")
         return
     
-    print(f"\n📂 Found {len(file_paths)} file(s) in {directory_path}")
+    print(f"\nFound {len(file_paths)} file(s) in {directory_path}")
     for fp in file_paths:
         print(f"   - {Path(fp).name}")
     

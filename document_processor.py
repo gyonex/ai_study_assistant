@@ -189,7 +189,7 @@ class DocumentProcessor:
         documents = self.load_document(file_path, metadata)
         chunks = self.split_documents(documents)
         
-        print(f"✓ Processed {Path(file_path).name}: {len(chunks)} chunks created")
+        print(f"[OK] Processed {Path(file_path).name}: {len(chunks)} chunks created")
         return chunks
 
 

@@ -19,7 +19,7 @@ EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 # Ollama Configuration
 USE_OLLAMA = True  # Set to False to use Gemini (faster), True for Ollama (local)
-OLLAMA_MODEL = "llama3.2"
+OLLAMA_MODEL = "phi"
 OLLAMA_BASE_URL = "http://localhost:11434"  # Default Ollama URL
 LLM_TEMPERATURE = 0.3
 

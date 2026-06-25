@@ -22,8 +22,10 @@ wheels/
 
 # Virtual Environment
 venv/
+myenv/
 ENV/
 env/
+.venv/
 
 # Environment Variables
 .env
